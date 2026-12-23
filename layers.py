@@ -280,7 +280,7 @@ def fires():
 def lights():
     v, t = newest(['VIIRS_NOAA20_GapFilled_BRDF_Corrected_DayNightBand_Radiance'], (1, 2, 3), 'VIIRS_DayNightBand_At_Sensor_Radiance')
     made['lights'] = shades(v, [(.8, (255, 180, 90), 0), (4, (255, 200, 120), .75), (30, (255, 240, 205), 1)])
-    made['lights'][..., 3] = made['lights'][..., 3] * ss(-lat, -70.2, -69.4)[:, None]      # beyond this the source mostly shows aurora and swath-edge streaks
+    made['lights'][..., 3] = made['lights'][..., 3] * ss(-lat[:, None] - 2 * (np.abs(lon) > 165), -70.2, -69.4)      # beyond this the source mostly shows aurora and swath-edge streaks, a little further south at the date line
     publish('city-lights', 'City lights', 'Lights at night, cloud-free and updated daily. Shown over a darkened ground. Stops at 70 degrees north, where the source shows false lights.', 'NASA Black Marble, NOAA-20 VIIRS, via NASA GIBS', t,
             made['lights'], dark=True)
 
