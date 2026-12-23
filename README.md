@@ -17,7 +17,7 @@ The [`latest` release](../../releases/tag/latest) is rebuilt every 3 hours by `.
 Each size from 1024x512 to 8192x4096 (equirectangular) comes as `clouds.jpg`, `clouds-alpha.png` and `earth.jpg`.
 
 Extra layers come as `{size}-{layer}-alpha.png` (transparent) and `{size}-{layer}-earth.jpg` (over the ground), up to 4096x2048, or 8192x4096 for clouds. `{size}-ground.jpg` is the ground alone.
-`layers.json` lists every layer in the current build with its source, time and sizes. `kind` says whether it was `measured`, comes from a forecast `model`, or was `calculated`.
+[`layers.json`](https://clouds.duotronic.dev/images/layers.json) lists every layer in the current build with its source, time and sizes. `kind` says whether it was `measured`, comes from a forecast `model`, or was `calculated`.
 
 Click a picture for the newest version at 2048x1024. The thumbnails are from 23 December 2026, and snow and sea ice are shown on a dimmed ground so they stand out.
 
@@ -44,7 +44,7 @@ Click a picture for the newest version at 2048x1024. The thumbnails are from 23 
 | <a href="https://github.com/adejong5/cloudy-marble/releases/download/latest/2048x1024-night-earth.jpg"><img src="docs/images/layers/night.jpg" width="240" alt="Map of night"></a> | `night` | Shadow of the night side | Calculated |
 | <a href="https://github.com/adejong5/cloudy-marble/releases/download/latest/2048x1024-ground.jpg"><img src="docs/images/layers/ground.jpg" width="240" alt="Map of ground"></a> | `ground` | The ground alone, without any layer | MODIS, VIIRS, GHRSST MUR, Blue Marble |
 
-`status.json` records the image times and how much of the map had to be filled in.
+[`status.json`](https://clouds.duotronic.dev/images/status.json) records the image times and how much of the map had to be filled in.
 A build that is missing more than 1% of the globe is not published, so the previous map stays up.
 
 ## Running it yourself

@@ -38,4 +38,12 @@ https://clouds.duotronic.dev/images/8192x4096/clouds-alpha.png
 
 If you already use Matt Eason's [live cloud maps](https://github.com/matteason/live-cloud-maps), the three cloud files above have the same names and sizes. Change `clouds.matteason.co.uk` to `clouds.duotronic.dev` and keep the rest of the address.
 
-Fetch each file at most once every three hours. See [Recipes](/docs/use) for working examples, and [Credits and terms](/docs/credits) before you publish something made with it.
+Three small JSON files describe the maps. They are in `/images/` too, not at the top of the site:
+
+| File | What it says |
+| --- | --- |
+| `https://clouds.duotronic.dev/images/status.json` | [When the current map was taken](/docs/status) |
+| `https://clouds.duotronic.dev/images/layers.json` | [The time and source of each layer](/docs/layers#sizes-and-times) |
+| `https://clouds.duotronic.dev/images/files.json` | Every published file and its size |
+
+Fetch each image at most once every three hours. See [Recipes](/docs/use) for working examples, and [Credits and terms](/docs/credits) before you publish something made with it.

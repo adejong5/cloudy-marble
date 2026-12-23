@@ -58,7 +58,7 @@ Then drag `clouds.tif` into QGIS.
 
 ## A script that only downloads new maps
 
-`status.json` is tiny, so check it first:
+`status.json` is tiny and sits in the same `/images/` folder as the maps, so check it first:
 
 ```sh
 #!/bin/sh
