@@ -67,6 +67,8 @@ Sea temperature runs from purple at −2 °C through blue at 5 °C, green at 20 
 | [Day, night and city lights](/map?layer=day-night-lights) | The same, with lights showing on the night side | The clouds, the sun's position and NASA Black Marble |
 | [Night shadow](/map?layer=night) | The night side at the time of the map | Calculated from the sun's position |
 
+The globe on the [home page](/) puts the same things together itself. Its clouds float about 50 km above the ground, roughly 4 times the height of real storm tops, so that you can see them stand clear of it.
+
 ## Sizes and times
 
 The three cloud layers and the two day and night layers go up to 8192 × 4096, and the others to 4096 × 2048. Many sources are coarser than that, so the largest files can look soft. The forecast fields, for example, have one value every 0.25°, or about 28 km at the equator.

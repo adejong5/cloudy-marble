@@ -1,6 +1,6 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { createEarth, rad, still } from './earth.js'
+import { createEarth, rad, still, sunAt } from './earth.js'
 import { useLive } from './live.js'
 import Downloads from './Downloads.vue'
 
@@ -9,6 +9,7 @@ const hero = ref(), pole = ref()
 const spinning = ref(true), noGL = ref(false), noMap = ref(false)
 const side = ref('north'), split = ref(50)
 let globe, poles, nearPoles
+const LIFT = 4 * 12 / 6371   // in Earth radii: 4 times the height of real storm tops, about 12 km, so that it shows
 
 // Spacecraft and positions as listed for NOAA's mosaic; see /docs/sources
 const craft = [
@@ -54,10 +55,15 @@ onMounted(async () => {
   watch(() => live.state, async (state) => {
     if (state === 'loading') return
     // Face the line between day and night at the map's time, so sunlit clouds and city lights both show.
-    // The sun is overhead near 0° at 12:00 UTC and moves 15° west an hour.
-    const t = new Date(live.status?.geostationary_time ?? Date.now())
-    globe.view.lon = rad((12 - t.getUTCHours() - t.getUTCMinutes() / 60) * 15 + 62)
-    // that layer needs several sources, so fall back to plain clouds when it is missing
+    globe.view.sun = sunAt(new Date(live.status?.geostationary_time ?? Date.now()))
+    globe.view.lon = globe.view.sun.lon + rad(62)
+    // clouds on their own shell above the ground, with night and city lights drawn by the globe itself
+    globe.view.lift = LIFT
+    globe.load(2, ['/images/2048x1024/city-lights-alpha.png'], 2)
+    const got = await Promise.all([globe.load(0, maps('ground.jpg')), globe.load(1, maps('clouds.jpg'))])
+    if (got.every(Boolean)) return
+    // without both, use a flat picture that has everything in it, or at least the clouds
+    globe.view.lift = 0; globe.clear(1)
     noMap.value = !(await globe.load(0, maps('day-night-lights-earth.jpg')) || await globe.load(0, maps('earth.jpg')))
   }, { immediate: true })
 
