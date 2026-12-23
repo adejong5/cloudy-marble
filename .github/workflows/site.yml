@@ -33,6 +33,15 @@ jobs:
           gh release download latest --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/maps"
           npm run images -- "$RUNNER_TEMP/maps"
       - run: npm run build
+      # Off until the R2_BUCKET variable is set. See "Serving the maps from R2" in site/README.md.
+      - name: Copy the maps to Cloudflare R2
+        if: vars.R2_BUCKET != ''
+        env:
+          BUCKET: ${{ vars.R2_BUCKET }}
+          AWS_ENDPOINT_URL: https://${{ vars.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: bash scripts/upload-r2.sh .vitepress/dist/images "$BUCKET"
       - uses: actions/upload-pages-artifact@v3
         with: { path: site/.vitepress/dist }
   # a job of its own, so a failed deploy can be re-run without uploading the site twice
