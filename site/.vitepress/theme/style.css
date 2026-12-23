@@ -167,6 +167,10 @@ html { background: #000; }
 .status dt { color: var(--vp-c-text-2); } .status dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 .wide-page .VPDoc .content-container { max-width: 860px !important; }
 
+@media (max-width: 1200px) {
+  .v-ui { position: absolute; height: auto; inset: auto var(--gut) 20px; pointer-events: none; }
+  .v-info, .v-bar { position: relative; inset: auto; } .v-bar { justify-content: flex-start; margin-top: 14px; pointer-events: auto; }
+}
 @media (max-width: 800px) {
   .hero-shade { background: linear-gradient(0deg, #000 26%, rgb(0 0 0 / .55) 46%, transparent 62%); }
   .hero-copy { padding-bottom: 84px; }
@@ -180,8 +184,6 @@ html { background: #000; }
   .craft li { grid-template-columns: 1fr auto; } .craft li b { grid-column: 1 / -1; }
   .bands-view::after { background: rgb(0 0 0 / .55); }
   .band span { font-size: .8125rem; padding: 3px 8px; }
-  .v-ui { position: absolute; height: auto; inset: auto var(--gut) 20px; pointer-events: none; }
-  .v-info, .v-bar { position: relative; inset: auto; } .v-bar { justify-content: flex-start; margin-top: 14px; pointer-events: auto; }
   .v-title { font-size: 1.5rem; margin-bottom: 6px; }
   .v-desc { font-size: .875rem; line-height: 1.4; }
   .viewer::after { height: 360px; }
