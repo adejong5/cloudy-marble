@@ -1,5 +1,5 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { createEarth, rad, still } from './earth.js'
 import { useLive } from './live.js'
 import Downloads from './Downloads.vue'
@@ -8,7 +8,7 @@ const { live, time, late } = useLive()
 const hero = ref(), pole = ref()
 const spinning = ref(true), noGL = ref(false), noMap = ref(false)
 const side = ref('north'), split = ref(50)
-let globe, poles, watch
+let globe, poles, nearPoles
 
 // Spacecraft and positions as listed for NOAA's mosaic; see /docs/sources
 const craft = [
@@ -48,30 +48,38 @@ onMounted(async () => {
       : { x: w * .6, y: h * .31, r: Math.min(w * .72, h * .34) }
   })
   if (!globe) { noGL.value = true; return }
-  Object.assign(globe.view, { lon: rad(-52), lat: rad(24) })
+  globe.view.lat = rad(24)
   spinning.value = !still(); globe.view.spin = spinning.value ? 2 : 0
-  globe.load(0, ['/images/1024x512/earth.jpg', wide ? '/images/4096x2048/earth.jpg' : '/images/2048x1024/earth.jpg'])
-    .then((ok) => { noMap.value = !ok })
+  const maps = (f) => [`/images/1024x512/${f}`, `/images/${wide ? '4096x2048' : '2048x1024'}/${f}`]
+  watch(() => live.state, async (state) => {
+    if (state === 'loading') return
+    // Face the line between day and night at the map's time, so sunlit clouds and city lights both show.
+    // The sun is overhead near 0° at 12:00 UTC and moves 15° west an hour.
+    const t = new Date(live.status?.geostationary_time ?? Date.now())
+    globe.view.lon = rad((12 - t.getUTCHours() - t.getUTCMinutes() / 60) * 15 + 62)
+    // that layer needs several sources, so fall back to plain clouds when it is missing
+    noMap.value = !(await globe.load(0, maps('day-night-lights-earth.jpg')) || await globe.load(0, maps('earth.jpg')))
+  }, { immediate: true })
 
   // the polar view is a second download, so wait until someone scrolls towards it
-  watch = new IntersectionObserver(([e]) => {
+  nearPoles = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return
-    watch.disconnect()
+    nearPoles.disconnect()
     poles = createEarth(pole.value, { frame: (w, h) => ({ x: w / 2, y: h / 2, r: Math.max(w * .62, h * .8) }) })
     setSide('north'); setSplit()
     poles.load(0, ['/ground.jpg'])
     poles.load(1, wide ? ['/images/1024x512/clouds.jpg', '/images/4096x2048/clouds.jpg'] : ['/images/2048x1024/clouds.jpg'])
   }, { rootMargin: '600px' })
-  watch.observe(pole.value)
+  nearPoles.observe(pole.value)
 })
-onBeforeUnmount(() => { watch?.disconnect(); globe?.destroy(); poles?.destroy() })
+onBeforeUnmount(() => { nearPoles?.disconnect(); globe?.destroy(); poles?.destroy() })
 </script>
 
 <template>
   <div class="home">
     <section class="hero">
       <img v-if="noGL" class="hero-flat" src="/images/2048x1024/earth.jpg" alt="">
-      <canvas v-else ref="hero" role="img" aria-label="Globe showing the current cloud map" @pointerdown="drag" />
+      <canvas v-else ref="hero" role="img" aria-label="Globe showing the current clouds, with city lights on the night side" @pointerdown="drag" />
       <div class="hero-shade" aria-hidden="true" />
       <div class="hero-copy">
         <h1>Clouds,<br>pole<br>to pole</h1>
