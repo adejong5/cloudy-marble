@@ -1,9 +1,9 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { createEarth, rad } from './earth.js'
-import { SIZES, useLive, utc } from './live.js'
+import { KINDS, SIZES, useLive, when } from './live.js'
 
-const { live, time } = useLive()
+const { live } = useLive()
 const cv = ref(), flat = ref(false), layer = ref('clouds'), ground = ref(true), failed = ref(''), busy = ref(true), look = ref('')
 let map, detail = 0
 const current = computed(() => live.layers.find((l) => l.id === layer.value) ?? live.layers[0])
@@ -71,11 +71,17 @@ function key(e) {
 }
 const deg = (v, p, n) => `${Math.abs(Math.round(v * 180 / Math.PI))}° ${v >= 0 ? p : n}`
 
+// The list arrives after the page does, so a layer named in the address is picked once it is known.
+const asked = ref('')
+watch([() => live.layers, asked], ([ls, id]) => { if (id && ls.some((l) => l.id === id)) { layer.value = id; asked.value = '' } })
+watch(layer, (id) => history.replaceState(history.state, '', id === 'clouds' ? location.pathname : `?layer=${id}`))
+
 onMounted(() => {
+  asked.value = new URLSearchParams(location.search).get('layer') ?? ''
   map = createEarth(cv.value, {
     frame: (w, h, v) => v.flat
       ? { x: w / 2, y: h / 2, r: Math.max(h / 2, w / 4) }
-      : { x: w / 2, y: h / 2 - (w > 800 ? 0 : 40), r: Math.min(w * .46, h * (w > 800 ? .44 : .36)) },
+      : { x: w / 2, y: w > 800 ? h / 2 : 64 + Math.min(w * .46, h * .27), r: Math.min(w * .46, h * (w > 800 ? .44 : .27)) },
     onDraw: (v) => { look.value = `${deg(v.lat, 'N', 'S')}, ${deg(v.lon, 'E', 'W')}` }
   })
   if (!map) { failed.value = 'This browser can\'t draw the globe. The images are on the Download page.'; busy.value = false; return }
@@ -90,9 +96,11 @@ onBeforeUnmount(() => map?.destroy())
     <h1 class="sr">Live cloud map</h1>
     <canvas ref="cv" tabindex="0" role="application" aria-label="Cloud map. Drag or use the arrow keys to turn it, plus and minus to zoom."
       @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @wheel.prevent="wheel" @keydown="key" />
-    <div class="v-info">
+    <div class="v-ui"><div class="v-info">
       <p class="v-title">{{ current.title }}</p>
-      <p v-if="current.time || time">{{ current.time ? utc(current.time) : time }}</p>
+      <p v-if="live.layers.length > 1" class="v-desc">{{ current.description }}</p>
+      <p v-if="current.kind === 'model'" class="v-kind">{{ KINDS.model }}</p>
+      <p v-if="when(current.time)">{{ when(current.time) }}</p>
       <p v-if="failed" role="alert">{{ failed }}</p>
       <p v-else>{{ busy ? 'Loading…' : look }}</p>
     </div>
@@ -104,11 +112,11 @@ onBeforeUnmount(() => map?.destroy())
         <button :aria-pressed="!flat" @click="flat = false">Globe</button><button :aria-pressed="flat" @click="flat = true">Flat</button>
       </div>
       <div class="seg" role="group" aria-label="Background">
-        <button :aria-pressed="ground" @click="ground = true">Over ground</button><button :aria-pressed="!ground" @click="ground = false">{{ current.title }} only</button>
+        <button :aria-pressed="ground" @click="ground = true">Over ground</button><button :aria-pressed="!ground" @click="ground = false">No ground</button>
       </div>
       <div class="seg" role="group" aria-label="Zoom">
         <button aria-label="Zoom out" @click="zoom(1 / 1.5)">−</button><button aria-label="Zoom in" @click="zoom(1.5)">+</button>
       </div>
-    </div>
+    </div></div>
   </div>
 </template>

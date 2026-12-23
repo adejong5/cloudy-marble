@@ -2,11 +2,14 @@
 import { computed, onMounted, reactive } from 'vue'
 
 export const SIZES = ['8192x4096', '4096x2048', '2048x1024', '1024x512']
-const CORE = [
-  { id: 'clouds', title: 'Clouds', description: 'White cloud on black, or white with real transparency.', plain: 'clouds.jpg', alpha: 'clouds-alpha.png', earth: 'earth.jpg', sizes: SIZES }
-]
+const CLOUDS = {
+  id: 'clouds', title: 'Clouds', description: 'Infrared cloud cover, day and night, with real polar passes over both poles.',
+  kind: 'measured', plain: 'clouds.jpg', alpha: 'clouds-alpha.png', earth: 'earth.jpg', sizes: SIZES
+}
+// How each layer's numbers came about. Forecast fields must never pass for observations.
+export const KINDS = { measured: 'Measured by satellite', model: 'Forecast model, not a measurement', calculated: 'Calculated' }
 
-const live = reactive({ state: 'loading', status: null, files: {}, layers: CORE })
+const live = reactive({ state: 'loading', status: null, files: {}, layers: [CLOUDS], ground: null })
 let started = false
 
 const json = async (name) => {
@@ -21,10 +24,14 @@ async function load() {
     live.state = 'ready'
   } catch { live.state = 'missing' }
   live.files = await json('files.json').catch(() => ({}))
-  // layers.json only exists once the pipeline makes more than clouds
-  const extra = await json('layers.json').catch(() => [])
-  if (Array.isArray(extra)) live.layers = [...CORE, ...extra.filter((l) => l.id !== 'clouds' && l.alpha && l.earth)]
+  const more = await json('layers.json').catch(() => ({}))
+  const listed = more.layers ?? []
+  live.layers = [{ ...listed.find((l) => l.id === 'clouds'), ...CLOUDS, time: live.status?.geostationary_time }, ...listed.filter((l) => l.id !== 'clouds')]
+  live.ground = more.ground ?? null
 }
+
+// some layers are dated to a day, others to the minute
+export const when = (t) => /^\d{4}-\d\d-\d\d$/.test(t) ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : t && !isNaN(new Date(t)) ? utc(t) : ''
 
 const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })
 export const utc = (iso) => {

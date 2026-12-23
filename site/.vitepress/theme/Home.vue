@@ -105,7 +105,7 @@ onBeforeUnmount(() => { watch?.disconnect(); globe?.destroy(); poles?.destroy() 
         <i class="line" aria-hidden="true" />
         <input v-model.number="split" type="range" min="0" max="100" step="0.5" aria-label="Compare mirrored and real clouds" @input="setSplit">
       </div>
-      <p class="note">Both sides use the latest map. The left side copies its clouds across 67.5° latitude to show what mirroring does.</p>
+      <p class="note">Both sides show the latest clouds over a plain Blue Marble, without snow or sea ice so the clouds stand out. The left side copies them across 67.5° latitude to show what mirroring does.</p>
     </section>
 
     <section class="bands" aria-labelledby="bands-h">
@@ -123,6 +123,19 @@ onBeforeUnmount(() => { watch?.disconnect(); globe?.destroy(); poles?.destroy() 
       </div>
     </section>
 
+    <section v-if="live.layers.length > 1" class="more" aria-labelledby="more-h">
+      <div class="more-head">
+        <h2 id="more-h">More than clouds</h2>
+        <p>Every layer comes as a transparent map and over real ground. Dust, smoke, haze, sea salt and fine particles come from a forecast model. The rest are measured or calculated.</p>
+      </div>
+      <div class="tiles">
+        <a v-for="l in live.layers.slice(1)" :key="l.id" :href="`/map?layer=${l.id}`">
+          <img :src="`/images/${l.sizes.at(-1)}/${l.earth}`" alt="" loading="lazy" width="1024" height="512">
+          <b>{{ l.title }}</b><span v-if="l.kind === 'model'">Forecast model</span>
+        </a>
+      </div>
+    </section>
+
     <section class="craft" aria-labelledby="craft-h">
       <h2 id="craft-h">Seven satellites</h2>
       <ul>
@@ -135,11 +148,11 @@ onBeforeUnmount(() => { watch?.disconnect(); globe?.destroy(); poles?.destroy() 
       <h2 id="get-h">Take the map</h2>
       <p class="lede">Every file keeps the same address and is replaced at each refresh, so a link you use once stays current.</p>
       <Downloads />
-      <div class="acts"><a class="btn" href="/docs/use">Use it in Three.js, Blender or QGIS</a></div>
+      <div class="acts"><a v-if="live.layers.length > 1" class="btn" href="/download">All layers</a><a class="btn" href="/docs/use">Use it in Three.js, Blender or QGIS</a></div>
     </section>
 
     <footer class="foot">
-      <p>Built from NOAA satellite data and NASA's Blue Marble. Not affiliated with or endorsed by either.</p>
+      <p>Built from public NOAA, NASA and ESA data. Not affiliated with or endorsed by any of them.</p>
       <nav aria-label="Footer"><a href="/docs/">Docs</a><a href="/docs/status">Status</a><a href="/docs/credits">Credits</a><a href="https://github.com/adejong5/cloudy-marble">GitHub</a></nav>
     </footer>
   </div>

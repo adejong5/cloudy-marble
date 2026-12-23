@@ -25,6 +25,10 @@ White means cold and probably cloudy. High, thin cloud can look brighter than th
 
 At 8192 × 4096, one pixel is about 4.9 km at the equator, while the mosaic resolves about 8 km. The largest map is smoother, not sharper, than its source there.
 
+## Not every layer is as fresh as the clouds
+
+Some sources update once a day, and dust, smoke, haze, sea salt and fine particles are forecasts rather than observations. If a source is down, its layer disappears until it is back. [Layers](/docs/layers) says which is which.
+
 ## A refresh can be late
 
 If a source is down or a build fails its checks, the previous map stays up. Always read the time from [`status.json`](/docs/status) rather than assuming the map is from the last three hours.

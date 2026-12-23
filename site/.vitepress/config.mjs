@@ -43,6 +43,7 @@ export default defineConfig({
           items: [
             { text: 'How it works', link: '/docs/' },
             { text: 'Satellites and data', link: '/docs/sources' },
+            { text: 'Layers', link: '/docs/layers' },
             { text: 'Blending the seams', link: '/docs/blending' },
             { text: 'Known limits', link: '/docs/limits' }
           ]

@@ -15,12 +15,13 @@ Maps built only on those satellites have to invent the rest. A common way is to 
 
 NOAA-20 and NOAA-21 solve it. They circle the Earth from pole to pole in about 101 minutes, so each one crosses both polar regions around 14 times a day. Together, their last 14 hours of passes cover everything the other five miss.
 
-## Four steps, every three hours
+## Five steps, every three hours
 
 1. **Collect.** Download the newest hourly infrared mosaic, the same hour from the ten days before it, and the last 14 hours of polar passes.
 2. **Find the clouds.** Clouds are colder than the ground or sea beneath them. In the mosaic, each point is compared with its own recent clear-sky temperature. The polar passes already carry a cloud probability, which works in the dark and over ice.
 3. **Blend.** Match the brightness of the two sources where they overlap, then fade from one to the other between 55° and 65° latitude. [More on the seams](/docs/blending).
-4. **Check and publish.** If more than 1% of the globe had to be filled in, or any pixel is empty, the new map is thrown away and the previous one stays up.
+4. **Add the ground and the other layers.** Lay the clouds over [recent real ground](/docs/sources#the-ground), then build dust, rain, sea ice and [the rest](/docs/layers).
+5. **Check and publish.** If more than 1% of the cloud map had to be filled in, or any pixel is empty, the new map is thrown away and the previous one stays up.
 
 ## What it isn't
 

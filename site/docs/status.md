@@ -26,4 +26,4 @@ https://clouds.duotronic.dev/images/status.json
 | `dateline_step`, `typical_step` | Average difference across the date line, and between ordinary neighbours. Similar values mean no visible seam. |
 | `north`, `south` | How well the two sources agree where they overlap: mean brightness of each, and their correlation `r` |
 
-`files.json`, next to it, lists every published file with its size in bytes.
+Two more files sit next to it. `files.json` lists every published file with its size in bytes. `layers.json` lists the [layers](/docs/layers) in the current build.

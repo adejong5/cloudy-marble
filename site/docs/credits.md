@@ -9,15 +9,17 @@ description: Who made the data behind Cloudy Marble, and what to say when you us
 
 This line covers the sources:
 
-> Clouds: Cloudy Marble, from NOAA satellite data including imagery from EUMETSAT and the Japan Meteorological Agency. Ground: NASA Blue Marble.
+> Clouds: Cloudy Marble, from NOAA satellite data including imagery from EUMETSAT and the Japan Meteorological Agency. Ground: NASA MODIS and Blue Marble.
 
-You can drop the last sentence if you only use the cloud files.
+You can drop the last sentence if you only use the transparent files. For another layer, add its source from the [layer list](/docs/layers).
 
 ## Where the data comes from
 
 - **NOAA** publishes the mosaic, polar products and sea temperatures through its Open Data Dissemination program. NOAA [says](https://registry.opendata.aws/noaa-gmgsi) this data is open to the public and can be used as desired. It asks that you don't suggest NOAA endorses your work, or present changed data as original NOAA data. These maps are changed data.
 - **EUMETSAT** and the **Japan Meteorological Agency** run the Meteosat and Himawari satellites whose images are part of NOAA's mosaic.
-- **NASA** made the Blue Marble. We acknowledge the use of imagery provided by services from NASA's [Global Imagery Browse Services](https://www.earthdata.nasa.gov/gibs) (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).
+- **NASA** made the ground imagery, the rain and city light maps, and the monthly Blue Marble pictures, which we take from Matt Eason's public domain (CC0) copies. We acknowledge the use of imagery provided by services from NASA's [Global Imagery Browse Services](https://www.earthdata.nasa.gov/gibs) (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).
+- **ESA** runs Sentinel-5P, which measures nitrogen dioxide. That layer contains modified Copernicus Sentinel data.
+- **GHRSST**, an international group, provides the sea temperature and sea ice layers through its MUR analysis.
 
 Cloudy Marble isn't affiliated with or endorsed by any of them.
 

@@ -18,7 +18,7 @@ pip install -r requirements.txt
 bash run.sh cache out
 ```
 
-The first run took 8 minutes when we tested it from empty, because it downloads 14 hours of polar passes. Later runs only fetch what is new. The maps appear in `out/`, one folder per size.
+The first run is the slowest, because it downloads 14 hours of polar passes. Later runs only fetch what is new. The maps appear in `out/`, one folder per size.
 
 ## On GitHub
 
@@ -30,6 +30,7 @@ Fork the repository and enable Actions. The **Refresh cloud map** workflow build
 | --- | --- |
 | `fetch.py` | Downloads the newest inputs from NOAA and NASA |
 | `build.py` | Finds the clouds, blends the sources, checks and saves the map |
-| `common.py` | The polar grid both of them share |
+| `layers.py` | Builds the ground and every extra layer. If a source is down, the rest still build. |
+| `common.py` | Code the others share |
 | `run.sh` | One full refresh. Replaces the old map only if the new one passes. |
 | `site/` | This website |

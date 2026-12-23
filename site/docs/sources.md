@@ -1,13 +1,13 @@
 ---
 title: Satellites and data
-description: The seven satellites and four public datasets behind the map, and what each is used for.
+description: The satellites and public datasets behind the cloud map and its ground, and what each is used for.
 ---
 
 # Satellites and data
 
 Everything comes from public archives that need no account or key.
 
-## The satellites
+## The satellites behind the clouds
 
 | Satellite | Run by | Position | Covers |
 | --- | --- | --- | --- |
@@ -34,4 +34,14 @@ The VIIRS instrument on NOAA-20 and NOAA-21 scans a strip about 3,000 km wide. W
 
 ## The ground
 
-The Earth beneath the clouds in `earth.jpg` is NASA's Blue Marble: Next Generation, served by [GIBS](https://www.earthdata.nasa.gov/gibs).
+The Earth beneath the clouds is as real as we can make it:
+
+1. **Land** uses the newest cloud-free view from the last 33 days of NASA's MODIS daily colour maps.
+2. **Snow and sea ice** come from current daily maps.
+3. **Everything else,** including the sea and places with no recent clear view, uses NASA's Blue Marble picture for the current month.
+
+So the ground changes with the seasons. It is also published alone, as `ground.jpg`.
+
+## Everything else
+
+The [other layers](/docs/layers) each name their own source. Most arrive through NASA's [Global Imagery Browse Services](https://www.earthdata.nasa.gov/gibs).
