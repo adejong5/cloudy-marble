@@ -58,16 +58,18 @@ Stronger colour means more of it. Fine particles follow the US air quality bands
 
 Sea temperature runs from purple at −2 °C through blue at 5 °C, green at 20 °C and yellow at 25 °C to dark red at 33 °C.
 
-## Night
+## Day and night
 
 | Layer | What it shows | Source |
 | --- | --- | --- |
 | [City lights](/map?layer=city-lights) | Lights at night, over darkened ground | NASA Black Marble |
+| [Day and night](/map?layer=day-night) | The clouds with the night side in shadow | The clouds, and the sun's position |
+| [Day, night and city lights](/map?layer=day-night-lights) | The same, with lights showing on the night side | The clouds, the sun's position and NASA Black Marble |
 | [Night shadow](/map?layer=night) | The night side at the time of the map | Calculated from the sun's position |
 
 ## Sizes and times
 
-The three cloud layers go up to 8192 × 4096 and the others to 4096 × 2048. Many sources are coarser than that, so the largest files can look soft. The forecast fields, for example, have one value every 0.25°, or about 28 km at the equator.
+The three cloud layers and the two day and night layers go up to 8192 × 4096, and the others to 4096 × 2048. Many sources are coarser than that, so the largest files can look soft. The forecast fields, for example, have one value every 0.25°, or about 28 km at the equator.
 
 Layers update at different rates, and some only once a day. The map shows each one's time. For scripts, `https://clouds.duotronic.dev/images/layers.json` lists each layer in the current build:
 
