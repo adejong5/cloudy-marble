@@ -1,0 +1,42 @@
+name: Publish site
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/site.yml']
+  workflow_run:
+    workflows: [Refresh cloud map]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: site
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    defaults:
+      run: { working-directory: site }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: site/package-lock.json }
+      - run: npm ci
+      - name: Fetch the newest maps
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release download latest --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/maps"
+          npm run images -- "$RUNNER_TEMP/maps"
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site/.vitepress/dist }
+      - id: deploy
+        uses: actions/deploy-pages@v4
