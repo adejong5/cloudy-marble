@@ -154,7 +154,7 @@ def snow_fade():
     seen = np.isfinite(raw['snow'][0]).mean(1) > .02; n, s = lat[seen].max(), lat[seen].min()
     return (ss(n - lat, 1, 8) if n < 80 else 1) * (ss(lat - s, 1, 8) if s > -80 else 1) * np.ones(H)
 
-raw, entries = {}, []
+raw, entries, made = {}, [], {}
 def attempt(name, fn):
     try: raw[name] = fn()
     except Exception: traceback.print_exc(); print('skipping', name)
@@ -209,6 +209,7 @@ def daylight():
     A = Image.fromarray((a * 255).astype('u1')).resize(ir.size, Image.BICUBIC)
     publish('clouds-daylight', 'Daylight clouds', 'Clouds seen in visible light on the sunlit side only. Picks up small, low clouds that infrared misses.', SAT, T, white(A), top=8192)
     both = Image.fromarray(np.maximum(np.asarray(ir), (np.asarray(A) * .92).astype('u1')))
+    made['clouds'] = both
     publish('clouds-full', 'Clouds with daylight detail', 'Infrared clouds everywhere, plus visible-light detail on the sunlit side.', SAT + '; NOAA-20/21 VIIRS', T, white(both), top=8192)
 
 @layer
@@ -278,13 +279,28 @@ def fires():
 @layer
 def lights():
     v, t = newest(['VIIRS_NOAA20_GapFilled_BRDF_Corrected_DayNightBand_Radiance'], (1, 2, 3), 'VIIRS_DayNightBand_At_Sensor_Radiance')
-    publish('city-lights', 'City lights', 'Lights at night, cloud-free and updated daily. Shown over a darkened ground.', 'NASA Black Marble, NOAA-20 VIIRS, via NASA GIBS', t,
-            shades(v, [(.8, (255, 180, 90), 0), (4, (255, 200, 120), .75), (30, (255, 240, 205), 1)]), dark=True)
+    made['lights'] = shades(v, [(.8, (255, 180, 90), 0), (4, (255, 200, 120), .75), (30, (255, 240, 205), 1)])
+    made['lights'][..., 3] = made['lights'][..., 3] * ss(-lat, -70.2, -69.4)[:, None]      # beyond this the source mostly shows aurora and swath-edge streaks
+    publish('city-lights', 'City lights', 'Lights at night, cloud-free and updated daily. Shown over a darkened ground. Stops at 70 degrees north, where the source shows false lights.', 'NASA Black Marble, NOAA-20 VIIRS, via NASA GIBS', t,
+            made['lights'], dark=True)
 
 @layer
 def night():
-    publish('night', 'Night shadow', "The night side of the Earth at the map's time, worked out from the sun's position.", 'Calculated', T,
-            shades(sun(), [(-.2, (2, 4, 14), .82), (-.05, (4, 8, 24), .6), (.08, (10, 14, 34), 0)]), kind='calculated')
+    made['night'] = shades(sun(), [(-.2, (2, 4, 14), .82), (-.05, (4, 8, 24), .6), (.08, (10, 14, 34), 0)])
+    publish('night', 'Night shadow', "The night side of the Earth at the map's time, worked out from the sun's position.", 'Calculated', T, made['night'], kind='calculated')
+
+@layer
+def day_night():
+    """Everything together: clouds, then the night shadow, then city lights where it is dark."""
+    big = (8192, 4096); c = made.get('clouds', ir); src = SAT + '; NOAA-20/21 VIIRS'
+    sky = Image.alpha_composite(white(c), Image.fromarray(made['night'], 'RGBA').resize(big, Image.BICUBIC))
+    publish('day-night', 'Day and night', 'Clouds with the night side in shadow.', src + '; night calculated', T, sky, top=8192)
+    if 'lights' not in made: return
+    l = made['lights'].copy(); cover = np.asarray(c.resize((W, H), Image.BOX)).astype('f4') / 255
+    l[..., 3] = l[..., 3] * ss(-sun(), -.02, .12) * (1 - .85 * cover)       # thick cloud hides the lights below it
+    lit = Image.alpha_composite(sky, Image.fromarray(l, 'RGBA').resize(big, Image.BICUBIC))
+    publish('day-night-lights', 'Day and night with city lights', 'Clouds with the night side in shadow and city lights glowing through gaps in the cloud.',
+            src + '; NASA Black Marble; night calculated', T, lit, top=8192)
 
 json.dump(dict(time=T, ground=dict(file='ground.jpg', time=ground_time, live_share_of_land=round(ground_real, 3), sizes=[f'{a}x{b}' for a, b in sizes]), layers=entries),
           open(f'{out}/layers.json', 'w'), indent=1)

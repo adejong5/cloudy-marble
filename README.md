@@ -30,6 +30,8 @@ Extra layers come as `{size}-{layer}-alpha.png` (transparent) and `{size}-{layer
 | `snow`, `sea-ice`, `sea-temperature` | Surface conditions | VIIRS, GHRSST MUR |
 | `city-lights` | Lights at night | NASA Black Marble |
 | `night` | Shadow of the night side | Calculated |
+| `day-night` | Clouds and night shadow together | As above |
+| `day-night-lights` | Clouds, night shadow and city lights together | As above |
 
 `status.json` records the image times and how much of the map had to be filled in.
 A build that is missing more than 1% of the globe is not published, so the previous map stays up.
