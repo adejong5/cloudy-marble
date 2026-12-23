@@ -7,4 +7,6 @@ mkdir -p "$cache" "$out"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 python3 "$here/fetch.py" "$cache" 14
 python3 "$here/build.py" "$cache" "$tmp"
+# extra layers come from other agencies: if this step fails, the cloud map still goes out
+python3 "$here/layers.py" "$cache" "$tmp" || echo "layers failed, publishing clouds only"
 cp -r "$tmp"/. "$out"/

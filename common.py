@@ -1,4 +1,5 @@
 """Grid shared by fetch.py and build.py."""
+import re, urllib.request, urllib.parse
 import numpy as np
 
 LATMIN = 50.0                 # polar grids reach from the pole to this latitude
@@ -27,3 +28,20 @@ def grid(la, lo, prob, tc):
     m = lambda x: np.bincount(inv, x) / n
     return dict(k=u.astype('i4'), n=np.minimum(n, 255).astype('u1'), v=np.round(m(vis_op(prob[ok], tc[ok])) * 255).astype('u1'),
                 row=m(row).astype('u2'), edge=m(np.minimum(col, la.shape[1] - 1 - col)).astype('u2'), sg=sg, rows=la.shape[0])
+
+def get(url, rng=None):
+    for k in range(4):
+        try:
+            r = urllib.request.Request(url, headers={'Range': rng} if rng else {})
+            with urllib.request.urlopen(r, timeout=60) as f: return f.read()
+        except Exception:
+            if k == 3: raise
+
+def ls(base, prefix):
+    out, tok = [], ''
+    while True:
+        x = get(f'{base}/?list-type=2&prefix={prefix}' + (f'&continuation-token={urllib.parse.quote(tok, safe="")}' if tok else '')).decode()
+        out += [(k, int(s)) for k, s in re.findall(r'<Key>(.*?)</Key>.*?<Size>(\d+)', x, re.S)]
+        m = re.search('<NextContinuationToken>(.*?)<', x)
+        if not m: return out
+        tok = m[1]

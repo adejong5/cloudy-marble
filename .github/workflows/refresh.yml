@@ -26,6 +26,6 @@ jobs:
         run: |
           mkdir up
           for d in out/*x*; do for f in "$d"/*; do cp "$f" "up/$(basename "$d")-$(basename "$f")"; done; done
-          cp out/status.json up/
+          cp out/*.json up/
           gh release view latest >/dev/null 2>&1 || gh release create latest --title 'Latest cloud map' --notes 'Rebuilt every 3 hours.'
           gh release upload latest up/* --clobber

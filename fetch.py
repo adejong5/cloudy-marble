@@ -1,6 +1,6 @@
 """Fetch the newest inputs for the cloud map from NOAA's public S3 buckets.
 
-usage: fetch.py CACHE_DIR [HOURS]
+usage: fetch.py CACHE_DIR [HOURS] [--at=2026-12-23T06:50]   (--at rebuilds a past moment; use a separate cache)
   * GMGSI longwave IR mosaic (GOES-18/19, Meteosat-9/10, Himawari-9): latest hour plus
     the same hour on the 10 previous days, used to estimate the clear-sky surface.
   * NOAA-20 and NOAA-21 VIIRS cloud mask + cloud-top temperature for polar passes in the last HOURS.
@@ -10,29 +10,14 @@ import sys, re, io, os, math, urllib.request, urllib.parse
 from datetime import datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 import numpy as np, h5py
-from common import grid
+from common import grid, get, ls
 
-out = sys.argv[1]; hours = float(sys.argv[2]) if len(sys.argv) > 2 else 14
+args = [a for a in sys.argv[1:] if not a.startswith('--')]
+out = args[0]; hours = float(args[1]) if len(args) > 1 else 14
+at = next((a[5:] for a in sys.argv if a.startswith('--at=')), None)
 GEO = 'https://noaa-gmgsi-pds.s3.amazonaws.com'
 SATS = {'n20': 'https://noaa-nesdis-n20-pds.s3.amazonaws.com', 'n21': 'https://noaa-nesdis-n21-pds.s3.amazonaws.com'}
 PERIOD, INCL = 101.44 * 60, math.radians(98.7)
-
-def get(url, rng=None):
-    for k in range(4):
-        try:
-            r = urllib.request.Request(url, headers={'Range': rng} if rng else {})
-            with urllib.request.urlopen(r, timeout=60) as f: return f.read()
-        except Exception:
-            if k == 3: raise
-
-def ls(base, prefix):
-    out, tok = [], ''
-    while True:
-        x = get(f'{base}/?list-type=2&prefix={prefix}' + (f'&continuation-token={urllib.parse.quote(tok, safe="")}' if tok else '')).decode()
-        out += [(k, int(s)) for k, s in re.findall(r'<Key>(.*?)</Key>.*?<Size>(\d+)', x, re.S)]
-        m = re.search('<NextContinuationToken>(.*?)<', x)
-        if not m: return out
-        tok = m[1]
 
 class Remote(io.RawIOBase):
     """Seekable HTTP file with a 512 KB block cache, enough for h5py."""
@@ -57,11 +42,11 @@ def stamp(k):
     m = re.search(r'_s(\d{14})', k)
     return datetime.strptime(m[1], '%Y%m%d%H%M%S').replace(tzinfo=timezone.utc)
 
-now = datetime.now(timezone.utc)
+now = datetime.fromisoformat(at).replace(tzinfo=timezone.utc) if at else datetime.now(timezone.utc)
 geo = []
 for d in range(2):
     geo += [k for k, _ in ls(GEO, f'GMGSI_LW/{now - timedelta(days=d):%Y/%m/%d}/')]
-latest = max(geo, key=stamp); t0 = stamp(latest)
+geo = [k for k in geo if stamp(k) <= now]; latest = max(geo, key=stamp); t0 = stamp(latest)
 want = [latest]
 for d in range(1, 11):
     w = [k for k, _ in ls(GEO, f'GMGSI_LW/{t0 - timedelta(days=d):%Y/%m/%d/%H}/')]
@@ -96,7 +81,7 @@ for sat, base in SATS.items():
     days = sorted({(now - timedelta(hours=h)).strftime('%Y/%m/%d') for h in (0, hours)})
     cm = [x for d in days for x in ls(base, f'VIIRS-JRR-CloudMask/{d}/')]
     ch = {re.search(r'_s\d+', k)[0]: (k, s) for d in days for k, s in ls(base, f'VIIRS-JRR-CloudHeight/{d}/')}
-    cm.sort(key=lambda x: stamp(x[0]))
+    cm = sorted((x for x in cm if stamp(x[0]) <= now), key=lambda x: stamp(x[0]))
     # orbit phase from the nadir latitude of the newest granule
     k, s = cm[-1]
     with h5py.File(Remote(f'{base}/{k}', s), 'r') as f: la = f['Latitude'][:, 1600]
