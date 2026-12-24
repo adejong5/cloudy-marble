@@ -13,7 +13,7 @@ A near-live map of cloud cover over the whole Earth, with real satellite passes 
 
 The website, with a live globe, downloads and documentation, is https://clouds.duotronic.dev. Its source is in [`site/`](site).
 
-The [`latest` release](../../releases/tag/latest) is rebuilt every 3 hours by `.github/workflows/refresh.yml`.
+The [`latest` release](../../releases/tag/latest) is rebuilt every 3 hours by `.github/workflows/refresh.yml`. A small Cloudflare Worker in [`timer/`](timer/) starts each rebuild, because GitHub's own schedule can run hours late or not at all. That schedule stays on as a backup.
 Each size from 1024x512 to 8192x4096 (equirectangular) comes as `clouds.jpg`, `clouds-alpha.png` and `earth.jpg`.
 
 Extra layers come as `{size}-{layer}-alpha.png` (transparent) and `{size}-{layer}-earth.jpg` (over the ground), up to 4096x2048, or 8192x4096 for clouds. `{size}-ground.jpg` is the ground alone.
