@@ -7,7 +7,7 @@ description: When the current cloud map was taken, how old its polar passes are,
 
 <Status />
 
-A new build starts at 40 minutes past the hour, every three hours from 00:40 UTC. GitHub can start it late when it is busy.
+A new build is due at 47 minutes past the hour, every three hours from 01:47 UTC. GitHub can start it late, or skip one, when it is busy.
 
 ## Read it from a script
 
