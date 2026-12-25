@@ -81,7 +81,7 @@ for sat, base in SATS.items():
     days = sorted({(now - timedelta(hours=h)).strftime('%Y/%m/%d') for h in (0, hours)})
     cm = [x for d in days for x in ls(base, f'VIIRS-JRR-CloudMask/{d}/')]
     ch = {re.search(r'_s\d+', k)[0]: (k, s) for d in days for k, s in ls(base, f'VIIRS-JRR-CloudHeight/{d}/')}
-    cm = sorted((x for x in cm if stamp(x[0]) <= now), key=lambda x: stamp(x[0]))
+    cm = sorted((x for x in cm if stamp(x[0]) <= now), key=lambda x: (stamp(x[0]), x[0]))
     # orbit phase from the nadir latitude of the newest granule
     k, s = cm[-1]
     with h5py.File(Remote(f'{base}/{k}', s), 'r') as f: la = f['Latitude'][:, 1600]
@@ -97,6 +97,9 @@ for sat, base in SATS.items():
         nad = math.degrees(math.asin(math.sin(INCL) * math.sin(ph)))
         key = re.search(r'_s\d+', k)[0]
         if abs(nad) > 48 and key in ch: jobs.append((sat, base, k, s, *ch[key]))
+
+# NOAA sometimes publishes a granule twice; keep the newest copy, so two workers never write the same file
+jobs = list({(j[0], stamp(j[2])): j for j in jobs}.values())
 
 def fpol(j):
     sat, base, k, s, k2, s2 = j
