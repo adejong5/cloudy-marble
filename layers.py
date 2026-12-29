@@ -7,9 +7,10 @@ A layer whose source is down is left out of layers.json; the others still build.
 """
 import sys, re, io, os, json, traceback, urllib.parse
 from datetime import datetime, timedelta, timezone
+from time import sleep
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, h5py
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 from scipy import ndimage as nd
 from common import ss, get, ls
 
@@ -27,7 +28,11 @@ day = lambda n: (now - timedelta(days=n)).strftime('%Y-%m-%d')
 def gibs(layer, time, w=W, fmt='image/png'):
     q = dict(SERVICE='WMS', REQUEST='GetMap', VERSION='1.1.1', LAYERS=layer, STYLES='', SRS='EPSG:4326', BBOX='-180,-90,180,90',
              WIDTH=w, HEIGHT=w // 2, FORMAT=fmt, TRANSPARENT='true', TIME=time)
-    return np.asarray(Image.open(io.BytesIO(get(GIBS + urllib.parse.urlencode(q)))).convert('RGBA'))
+    for k in range(3):   # when busy, NASA can answer with an error message in place of a picture
+        try: return np.asarray(Image.open(io.BytesIO(get(GIBS + urllib.parse.urlencode(q)))).convert('RGBA'))
+        except UnidentifiedImageError:
+            if k == 2: raise
+            sleep(10 * (k + 1))
 
 def decode(rgba, cmap):
     """Turn a NASA GIBS picture back into numbers with its published colour table. NaN where there is no data."""
