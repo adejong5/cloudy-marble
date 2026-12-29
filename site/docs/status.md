@@ -7,7 +7,7 @@ description: When the current cloud map was taken, how old its polar passes are,
 
 <Status />
 
-A new build is due at 47 minutes past the hour, every three hours from 01:47 UTC. GitHub can start it late, or skip one, when it is busy.
+A new build is due every three hours, at the hours shown in the [refresh workflow](https://github.com/adejong5/cloudy-marble/blob/main/.github/workflows/refresh.yml). GitHub can start it late, or skip one, when it is busy.
 
 ## Read it from a script
 
