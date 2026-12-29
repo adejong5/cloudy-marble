@@ -1,7 +1,8 @@
 name: Refresh cloud map
 on:
   schedule:
-    - cron: '47 1-23/3 * * *'   # the geostationary mosaic for each hour lands about 35 minutes past it
+    # 55 past is after each hour's geostationary mosaic lands (about 35 past) and before the rush at the top of the hour
+    - cron: '55 1-23/3 * * *'
   workflow_dispatch:
 permissions:
   contents: write
