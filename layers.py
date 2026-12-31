@@ -25,13 +25,13 @@ MOSAIC = 'https://noaa-gmgsi-pds.s3.amazonaws.com'
 CHEM = 'https://noaa-gefs-pds.s3.amazonaws.com'
 day = lambda n: (now - timedelta(days=n)).strftime('%Y-%m-%d')
 
-def gibs(layer, time, w=W, fmt='image/png'):
+def gibs(layer, time, w=W, fmt='image/png', tries=3):
     q = dict(SERVICE='WMS', REQUEST='GetMap', VERSION='1.1.1', LAYERS=layer, STYLES='', SRS='EPSG:4326', BBOX='-180,-90,180,90',
              WIDTH=w, HEIGHT=w // 2, FORMAT=fmt, TRANSPARENT='true', TIME=time)
-    for k in range(3):   # when busy, NASA can answer with an error message in place of a picture
+    for k in range(tries):   # when busy, NASA can answer with an error message in place of a picture
         try: return np.asarray(Image.open(io.BytesIO(get(GIBS + urllib.parse.urlencode(q)))).convert('RGBA'))
         except UnidentifiedImageError:
-            if k == 2: raise
+            if k == tries - 1: raise
             sleep(10 * (k + 1))
 
 def decode(rgba, cmap):
@@ -271,15 +271,20 @@ def sst():
 
 @layer
 def fires():
-    a = np.zeros((H, W), bool)
+    a = np.zeros((H, W), bool); newest_day = 2
     for l in ('VIIRS_NOAA20_Thermal_Anomalies_375m_All', 'VIIRS_NOAA21_Thermal_Anomalies_375m_All'):
-        for d in (0, 1): a |= gibs(l, day(d))[..., 3] > 128
+        got = []
+        for d in (0, 1, 2):   # today's picture only appears a few hours into the UTC day
+            if len(got) == 2: break
+            try: a |= gibs(l, day(d), tries=1 if d == 0 else 3)[..., 3] > 128; got.append(d)
+            except UnidentifiedImageError: print(l, day(d), 'not available')
+        if got: newest_day = min(newest_day, got[0])
     if not a.any(): raise RuntimeError('no fires layer')
     # the source draws every heat spot as a large dot: keep only the middle of each
     e = nd.distance_transform_edt(a); a = (e > 0) & (e == nd.maximum_filter(e, 5))
     glow = np.clip(nd.gaussian_filter(nd.binary_dilation(a, iterations=2).astype('f4'), 1.8) * 1.6, 0, 1)
     r = shades(np.maximum(glow, a * .8), [(0, (255, 60, 0), 0), (.5, (255, 110, 10), .75), (1, (255, 225, 120), 1)])
-    publish('fires', 'Fires', 'Heat spots from the last two days: wildfires, farm burning, gas flares and volcanoes.', 'NOAA-20/21 VIIRS via NASA GIBS', day(0), r)
+    publish('fires', 'Fires', 'Heat spots from the last two days: wildfires, farm burning, gas flares and volcanoes.', 'NOAA-20/21 VIIRS via NASA GIBS', day(newest_day), r)
 
 @layer
 def lights():

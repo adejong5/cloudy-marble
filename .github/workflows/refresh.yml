@@ -28,13 +28,19 @@ jobs:
           mkdir up
           for d in out/*x*; do for f in "$d"/*; do cp "$f" "up/$(basename "$d")-$(basename "$f")"; done; done
           cp out/*.json up/
-          publish() {
-            { gh release view latest >/dev/null 2>&1 || gh release create latest --title 'Latest cloud map' --notes 'Rebuilt every 3 hours.'; } &&
-              gh release upload latest up/* --clobber
+          # GitHub sometimes answers with an error part of the way through, so keep trying before giving up
+          retry() {
+            for wait in 5 15 30 60 90 0; do
+              "$@" && return 0
+              sleep $wait
+            done
+            return 1
           }
-          # GitHub sometimes answers 503 part of the way through, so try again before giving up
-          for wait in 15 45 90 0; do
-            publish && exit 0
-            sleep $wait
+          release() { gh release view latest >/dev/null 2>&1 || gh release create latest --title 'Latest cloud map' --notes 'Rebuilt every 3 hours.'; }
+          retry release
+          # small batches, so an error only repeats a few files; the .json files go last because they describe the rest
+          maps=(up/*.jpg up/*.png)
+          for ((i = 0; i < ${#maps[@]}; i += 12)); do
+            retry gh release upload latest "${maps[@]:i:12}" --clobber
           done
-          exit 1
+          retry gh release upload latest up/*.json --clobber
