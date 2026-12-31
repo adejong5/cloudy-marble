@@ -40,7 +40,7 @@ jobs:
           retry release
           # small batches, so an error only repeats a few files; the .json files go last because they describe the rest
           maps=(up/*.jpg up/*.png)
-          for ((i = 0; i < ${#maps[@]}; i += 12)); do
-            retry gh release upload latest "${maps[@]:i:12}" --clobber
+          for ((i = 0; i < ${#maps[@]}; i += 4)); do
+            retry gh release upload latest "${maps[@]:i:4}" --clobber
           done
           retry gh release upload latest up/*.json --clobber
